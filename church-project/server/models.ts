@@ -92,8 +92,9 @@ const celcomMessageSchema = new Schema(
     issue: { type: String, required: true },
     body: { type: String, required: true },
     church: { type: String, required: true },
-    status: { type: String, enum: ["Queued", "Sent"], default: "Queued" },
+    status: { type: String, enum: ["Queued", "Sent", "Failed"], default: "Queued" },
     recipientCount: { type: Number, default: 0 },
+    providerResponse: { type: Schema.Types.Mixed },
   },
   { timestamps: true },
 );

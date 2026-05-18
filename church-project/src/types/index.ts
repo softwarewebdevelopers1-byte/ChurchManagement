@@ -61,7 +61,7 @@ export interface CelcomMessage {
   issue: string;
   body: string;
   church: "All churches" | ChurchName;
-  status: "Queued" | "Sent";
+  status: "Queued" | "Sent" | "Failed";
   recipientCount: number;
   createdAt: string;
 }

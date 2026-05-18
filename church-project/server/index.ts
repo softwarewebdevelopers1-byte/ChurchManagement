@@ -18,6 +18,36 @@ dotenv.config();
 const app = express();
 const port = Number(process.env.PORT || 4000);
 const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+const celcomConfig = {
+  url:
+    process.env.CELCOM_SMS_URL ||
+    "https://isms.celcomafrica.com/api/services/sendsms",
+  apiKey: process.env.CELCOM_API_KEY || "",
+  partnerId: process.env.CELCOM_PARTNER_ID || "",
+  shortcode: process.env.CELCOM_SHORTCODE || "",
+};
+
+interface MemberInput {
+  name: string;
+  church: string;
+  phone: string;
+  email?: string;
+  role?: string;
+}
+
+interface CelcomResponseItem {
+  "respose-code"?: number;
+  "response-code"?: number;
+  "response-description"?: string;
+  mobile?: string | number;
+  messageid?: string | number;
+  networkid?: string;
+}
+
+interface CelcomResponse {
+  responses?: CelcomResponseItem[];
+  [key: string]: unknown;
+}
 
 app.use(cors({ origin: clientOrigin }));
 app.use(express.json());
@@ -43,6 +73,48 @@ const agentLinkToClient = (doc: any) => {
     isExpired: expiresAt.getTime() < Date.now(),
     url: `${clientOrigin}/agent/${item.token}`,
   };
+};
+
+const normalizePhone = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("254") && digits.length === 12) return digits;
+  if (digits.startsWith("0") && digits.length === 10) return `254${digits.slice(1)}`;
+  if (digits.length === 9 && ["1", "7"].includes(digits[0])) return `254${digits}`;
+  return digits;
+};
+
+const isCelcomConfigured = () =>
+  Boolean(celcomConfig.url && celcomConfig.apiKey && celcomConfig.partnerId && celcomConfig.shortcode);
+
+const sendCelcomSms = async (phones: string[], message: string) => {
+  if (!isCelcomConfigured()) {
+    return { status: "Queued" as const, response: { message: "Celcom credentials are not configured." } };
+  }
+
+  const mobile = phones.map(normalizePhone).filter(Boolean).join(",");
+  if (!mobile) {
+    return { status: "Failed" as const, response: { message: "No valid recipient phone numbers." } };
+  }
+
+  const response = await fetch(celcomConfig.url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      partnerID: celcomConfig.partnerId,
+      apikey: celcomConfig.apiKey,
+      mobile,
+      message,
+      shortcode: celcomConfig.shortcode,
+      pass_type: "plain",
+    }),
+  });
+  const data = (await response.json()) as CelcomResponse;
+  const allSent =
+    response.ok &&
+    Array.isArray(data.responses) &&
+    data.responses.every((item) => (item["respose-code"] || item["response-code"]) === 200);
+
+  return { status: allSent ? ("Sent" as const) : ("Failed" as const), response: data };
 };
 
 app.get("/api/health", (_req, res) => {
@@ -139,10 +211,10 @@ app.post("/api/agent-links/:token/members", async (req, res, next) => {
     }
 
     const today = new Date().toISOString().slice(0, 10);
-    const records = Array.isArray(req.body.members) ? req.body.members : [];
+    const records: MemberInput[] = Array.isArray(req.body.members) ? req.body.members : [];
     const created = await Member.insertMany(
       await Promise.all(
-        records.map(async (member) => ({
+        records.map(async (member: MemberInput) => ({
           id: await nextSequence("members"),
           ...member,
           status: "Active",
@@ -182,14 +254,19 @@ app.post("/api/celcom/messages", async (req, res, next) => {
   try {
     const filter =
       req.body.church === "All churches" ? {} : { church: req.body.church };
-    const recipientCount = await Member.countDocuments(filter);
+    const recipients = await Member.find(filter).select("phone");
+    const smsResult = await sendCelcomSms(
+      recipients.map((member) => member.phone),
+      req.body.body,
+    );
     const message = await CelcomMessage.create({
       id: await nextSequence("celcomMessages"),
       issue: req.body.issue,
       body: req.body.body,
       church: req.body.church,
-      recipientCount,
-      status: "Queued",
+      recipientCount: recipients.length,
+      status: smsResult.status,
+      providerResponse: smsResult.response,
     });
 
     res.status(201).json(toClient(message));
