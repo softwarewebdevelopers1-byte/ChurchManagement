@@ -29,6 +29,7 @@ export interface DataContextType {
   deleteTithe: (id: number) => Promise<void>;
   deleteExpense: (id: number) => Promise<void>;
   toggleMemberStatus: (id: number) => void;
+  updateMember: (id: number, member: Partial<Member>) => Promise<void>;
 }
 
 export const DataContext = createContext<DataContextType | undefined>(

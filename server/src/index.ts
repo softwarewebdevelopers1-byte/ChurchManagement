@@ -275,6 +275,23 @@ app.post("/api/celcom/messages", async (req, res, next) => {
   }
 });
 
+app.put("/api/members/:id", async (req, res, next) => {
+  try {
+    const member = await Member.findOneAndUpdate(
+      { id: Number(req.params.id) },
+      { $set: req.body },
+      { new: true }
+    );
+    if (!member) {
+      res.status(404).json({ message: "Member not found" });
+      return;
+    }
+    res.json(toClient(member));
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use((error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   res.status(500).json({ message: error.message });
 });

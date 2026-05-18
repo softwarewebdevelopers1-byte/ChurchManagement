@@ -95,3 +95,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.formButtons {
+  display: flex;
+  gap: 10px;
+  align-self: end;
+}
+
+.editButton {
+  margin-right: 8px;
+}

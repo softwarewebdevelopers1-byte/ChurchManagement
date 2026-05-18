@@ -5,9 +5,10 @@ import styles from "./MembersManager.module.css";
 interface MemberListProps {
   members: Member[];
   onToggleStatus: (id: number) => void;
+  onEdit: (member: Member) => void;
 }
 
-export const MemberList: React.FC<MemberListProps> = ({ members, onToggleStatus }) => {
+export const MemberList: React.FC<MemberListProps> = ({ members, onToggleStatus, onEdit }) => {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
@@ -31,11 +32,19 @@ export const MemberList: React.FC<MemberListProps> = ({ members, onToggleStatus 
               <td>{member.role}</td>
               <td>
                 <span className={member.status === "Active" ? styles.active : styles.inactive}>
-                  {member.status}
+                   {member.status}
                 </span>
               </td>
               <td>{member.registeredBy || "Management"}</td>
               <td>
+                <button
+                  className={`${styles.iconButton} ${styles.editButton}`}
+                  type="button"
+                  title="Edit member details"
+                  onClick={() => onEdit(member)}
+                >
+                  <i className="ti ti-edit"></i>
+                </button>
                 <button
                   className={styles.iconButton}
                   type="button"

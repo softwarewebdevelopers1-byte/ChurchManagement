@@ -461,6 +461,22 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     );
   };
 
+  const updateMember = async (id: number, memberDetails: Partial<Member>) => {
+    try {
+      const updated = await request<Member>(`/members/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(memberDetails),
+      });
+      setMembers((prev) =>
+        prev.map((m) => (m.id === id ? updated : m))
+      );
+    } catch {
+      setMembers((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, ...memberDetails } : m))
+      );
+    }
+  };
+
   return (
     <DataContext.Provider
       value={{
@@ -479,6 +495,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
         deleteTithe,
         deleteExpense,
         toggleMemberStatus,
+        updateMember,
       }}
     >
       {children}
