@@ -1,0 +1,60 @@
+.recordRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recordRow:last-child {
+  border-bottom: none;
+}
+
+.recordInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.recordName {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recordSub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.recordAmount {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.amountPos {
+  color: var(--green);
+}
+
+.initials {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}

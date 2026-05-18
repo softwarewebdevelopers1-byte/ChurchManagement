@@ -1,0 +1,180 @@
+.pageGrid {
+  display: grid;
+  gap: 18px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 14px;
+}
+
+.formGrid label {
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.formGrid input,
+.linkItem input,
+.bulkRow input,
+.bulkRow select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font: inherit;
+  min-height: 39px;
+  padding: 9px 10px;
+  width: 100%;
+}
+
+.formGrid button {
+  align-self: end;
+}
+
+.linkList {
+  display: grid;
+  gap: 12px;
+}
+
+.linkItem {
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px;
+}
+
+.linkItem strong {
+  color: var(--text);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.active,
+.expired {
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+.active {
+  background: rgba(76, 175, 80, 0.14);
+  color: var(--green);
+}
+
+.expired {
+  background: rgba(224, 92, 92, 0.14);
+  color: var(--red);
+}
+
+.agentShell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  padding: 28px;
+}
+
+.agentPanel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 22px;
+}
+
+.agentHeader {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.agentHeader h1 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.countBox {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 110px;
+  padding: 12px;
+  text-align: center;
+}
+
+.countBox span {
+  color: var(--muted);
+  display: block;
+  font-size: 12px;
+}
+
+.countBox strong {
+  color: var(--gold);
+  display: block;
+  font-size: 28px;
+}
+
+.bulkForm {
+  display: grid;
+  gap: 12px;
+}
+
+.bulkRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 42px;
+  gap: 10px;
+}
+
+.iconButton,
+.secondaryButton {
+  align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 7px;
+  justify-content: center;
+  min-height: 39px;
+  padding: 8px 10px;
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bulkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.formMessage {
+  color: var(--gold);
+}
+
+@media (max-width: 860px) {
+  .formGrid,
+  .linkItem,
+  .bulkRow {
+    grid-template-columns: 1fr;
+  }
+
+  .agentShell {
+    padding: 14px;
+  }
+}

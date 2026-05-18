@@ -1,0 +1,94 @@
+.pageGrid {
+  display: grid;
+  gap: 18px;
+}
+
+.messageForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.messageForm label {
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.messageForm input,
+.messageForm select,
+.messageForm textarea {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font: inherit;
+  padding: 9px 10px;
+  width: 100%;
+}
+
+.messageForm input,
+.messageForm select {
+  min-height: 39px;
+}
+
+.messageForm textarea {
+  resize: vertical;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.messageForm button {
+  justify-content: center;
+  width: max-content;
+}
+
+.messageList {
+  display: grid;
+  gap: 10px;
+}
+
+.messageItem {
+  align-items: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.messageItem strong {
+  color: var(--text);
+}
+
+.messageItem p {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.meta {
+  color: var(--muted);
+  display: grid;
+  font-size: 12px;
+  gap: 4px;
+  justify-items: end;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .messageForm {
+    grid-template-columns: 1fr;
+  }
+
+  .messageItem {
+    display: grid;
+  }
+
+  .meta {
+    justify-items: start;
+  }
+}
