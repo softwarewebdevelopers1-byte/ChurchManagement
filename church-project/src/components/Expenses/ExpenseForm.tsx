@@ -13,7 +13,6 @@ export const ExpenseForm: React.FC = () => {
     amount: 0,
     date: today,
     approver: "",
-    safaricomNumber: "",
     receipt: "",
     notes: "",
   });
@@ -32,7 +31,6 @@ export const ExpenseForm: React.FC = () => {
       amount: 0,
       date: today,
       approver: "",
-      safaricomNumber: "",
       receipt: "",
       notes: "",
     });
@@ -72,16 +70,7 @@ export const ExpenseForm: React.FC = () => {
           onChange={(event) => update("amount", Number(event.target.value))}
         />
       </label>
-      <label>
-        Safaricom number
-        <input
-          inputMode="tel"
-          pattern="^(\\+254|0)?[17]\\d{8}$"
-          value={expense.safaricomNumber}
-          onChange={(event) => update("safaricomNumber", event.target.value)}
-          placeholder="0712345678"
-        />
-      </label>
+
       <label>
         Date
         <input

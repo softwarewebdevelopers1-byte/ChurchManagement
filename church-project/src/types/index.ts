@@ -16,7 +16,7 @@ export interface Expense {
   amount: number;
   date: string;
   approver: string;
-  safaricomNumber: string;
+  safaricomNumber?: string;
   receipt: string;
   notes: string;
 }

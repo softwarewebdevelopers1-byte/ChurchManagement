@@ -16,7 +16,13 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const agentToken = window.location.pathname.match(/^\/agent\/([^/]+)$/)?.[1];
 
-  if (agentToken) return <AgentRegistrationPage token={agentToken} />;
+  if (agentToken) {
+    return (
+      <ThemeProvider>
+        <AgentRegistrationPage token={agentToken} />
+      </ThemeProvider>
+    );
+  }
 
   const renderContent = () => {
     if (currentView === "dashboard") return <Dashboard />;

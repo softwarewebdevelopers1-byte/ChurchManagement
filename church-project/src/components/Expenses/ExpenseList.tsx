@@ -17,7 +17,6 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, onDelete }) 
             <th>Description</th>
             <th>Category</th>
             <th>Amount</th>
-            <th>Safaricom</th>
             <th>Date</th>
             <th>Approver</th>
             <th></th>
@@ -29,7 +28,6 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, onDelete }) 
               <td>{expense.description}</td>
               <td>{expense.category}</td>
               <td>{formatCurrency(expense.amount)}</td>
-              <td>{expense.safaricomNumber || "Not recorded"}</td>
               <td>{expense.date}</td>
               <td>{expense.approver || "Pending"}</td>
               <td>

@@ -83,6 +83,8 @@ const normalizePhone = (phone: string) => {
   return digits;
 };
 
+const isValidCelcomPhone = (phone: string) => /^254[17]\d{8}$/.test(phone);
+
 const isCelcomConfigured = () =>
   Boolean(celcomConfig.url && celcomConfig.apiKey && celcomConfig.partnerId && celcomConfig.shortcode);
 
@@ -91,30 +93,118 @@ const sendCelcomSms = async (phones: string[], message: string) => {
     return { status: "Queued" as const, response: { message: "Celcom credentials are not configured." } };
   }
 
-  const mobile = phones.map(normalizePhone).filter(Boolean).join(",");
+  const normalizedPhones = Array.from(
+    new Set(phones.map(normalizePhone).filter(isValidCelcomPhone)),
+  );
+  const mobile = normalizedPhones.join(",");
   if (!mobile) {
     return { status: "Failed" as const, response: { message: "No valid recipient phone numbers." } };
   }
 
-  const response = await fetch(celcomConfig.url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      partnerID: celcomConfig.partnerId,
+  const baseUrl = celcomConfig.url.replace(/\/+$/, "");
+
+  const isSuccessResponse = (data: any) => {
+    if (!data) return false;
+    if (Array.isArray(data.responses)) {
+      return data.responses.length > 0 && data.responses.every((item: any) => {
+        const code = item["respose-code"] ?? item["response-code"] ?? item["code"];
+        return code === 200 || code === 0 || code === "200" || code === "0" || String(code).toLowerCase() === "success";
+      });
+    }
+    const code = data["respose-code"] ?? data["response-code"] ?? data["code"];
+    if (code !== undefined) {
+      return code === 200 || code === 0 || code === "200" || code === "0" || String(code).toLowerCase() === "success";
+    }
+    return data.status === "success" || data.success === true;
+  };
+
+  const parseCelcomResponse = async (response: Response) => {
+    const text = await response.text();
+    let data: any = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = { message: text };
+    }
+
+    return {
+      ok: response.ok,
+      status: response.status,
+      statusText: response.statusText,
+      data,
+      sent: response.ok && (
+        isSuccessResponse(data) ||
+        (typeof text === "string" && (text.toLowerCase().includes("success") || text.includes("200")))
+      ),
+    };
+  };
+
+  let responseData: any = null;
+  let allSent = false;
+  let methodUsed = "GET";
+
+  try {
+    const params = new URLSearchParams({
       apikey: celcomConfig.apiKey,
-      mobile,
+      partnerID: celcomConfig.partnerId,
       message,
       shortcode: celcomConfig.shortcode,
-      pass_type: "plain",
-    }),
-  });
-  const data = (await response.json()) as CelcomResponse;
-  const allSent =
-    response.ok &&
-    Array.isArray(data.responses) &&
-    data.responses.every((item) => (item["respose-code"] || item["response-code"]) === 200);
+      mobile,
+    });
+    const getUrl = `${baseUrl}/?${params.toString()}`;
+    console.log(`Sending Celcom SMS via GET to ${baseUrl}/ for ${normalizedPhones.length} recipient(s)...`);
 
-  return { status: allSent ? ("Sent" as const) : ("Failed" as const), response: data };
+    const response = await fetch(getUrl);
+    const parsed = await parseCelcomResponse(response);
+    responseData = parsed;
+    allSent = parsed.sent;
+  } catch (getError) {
+    console.error("Error during Celcom SMS GET request:", getError);
+    responseData = {
+      error: getError instanceof Error ? getError.message : String(getError),
+    };
+  }
+
+  if (!allSent) {
+    methodUsed = "POST";
+    try {
+      console.log(`Falling back to Celcom SMS via POST to ${baseUrl}/ for ${normalizedPhones.length} recipient(s)...`);
+      const response = await fetch(`${baseUrl}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          partnerID: celcomConfig.partnerId,
+          apikey: celcomConfig.apiKey,
+          mobile,
+          message,
+          shortcode: celcomConfig.shortcode,
+        }),
+      });
+
+      const parsed = await parseCelcomResponse(response);
+      responseData = {
+        previousAttempt: responseData,
+        ...parsed,
+      };
+      allSent = parsed.sent;
+    } catch (postError) {
+      console.error("Error during Celcom SMS POST fallback:", postError);
+      responseData = {
+        previousAttempt: responseData,
+        error: postError instanceof Error ? postError.message : String(postError),
+      };
+    }
+  }
+
+  return {
+    status: allSent ? ("Sent" as const) : ("Failed" as const),
+    response: {
+      method: methodUsed,
+      recipientsRequested: phones.length,
+      recipientsSubmitted: normalizedPhones.length,
+      apiResponse: responseData,
+    },
+  };
 };
 
 app.get("/api/health", (_req, res) => {
